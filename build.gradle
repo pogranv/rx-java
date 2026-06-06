@@ -1,0 +1,83 @@
+plugins {
+    id 'java-library'
+    id 'jacoco'
+}
+
+group = 'com.rxjava'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JUnit 5 для тестирования
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    
+    // Mockito для мокинга в тестах
+    testImplementation 'org.mockito:mockito-core:4.11.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:4.11.0'
+    
+    // AssertJ для более читаемых ассертов
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    
+    // Конфигурация для JVM тестов
+    jvmArgs = [
+        '--add-opens', 'java.base/java.lang=ALL-UNNAMED',
+        '--add-opens', 'java.base/java.util=ALL-UNNAMED'
+    ]
+    
+    // Показывать детали тестирования
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+    }
+}
+
+// Конфигурация JaCoCo для покрытия кода
+jacoco {
+    toolVersion = "0.8.8"
+}
+
+jacocoTestReport {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+// Настройки компиляции
+compileJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:unchecked', '-Xlint:deprecation']
+}
+
+compileTestJava {
+    options.encoding = 'UTF-8'
+}
+
+// Создание JAR файла с зависимостями
+jar {
+    manifest {
+        attributes(
+            'Implementation-Title': 'Custom RxJava',
+            'Implementation-Version': version
+        )
+    }
+}
+
+// Создание JAR с исходным кодом
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
